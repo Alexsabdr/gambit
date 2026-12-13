@@ -18,5 +18,9 @@ describe('current game storage', () => {
     expect(loadCurrent()).toBeNull();
     localStorage.setItem('gambit.current', JSON.stringify({ hello: 'world' }));
     expect(loadCurrent()).toBeNull();
+
+    const game = newGame(defaultSetup, 0, 'g');
+    localStorage.setItem('gambit.current', JSON.stringify({ ...game, moves: [{ uci: 'e2e5', san: 'e5' }] }));
+    expect(loadCurrent()).toBeNull();
   });
 });
