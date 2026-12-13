@@ -22,15 +22,26 @@
   --go: #3f6b4f; /* felt green: your turn, win */
   --go-wash: #3f6b4f1f;
 
-  --sq-light: #ece3cf;
-  --sq-dark: #8fa39a;
-  --sq-light-coord: #6f8379;
-  --sq-dark-coord: #f2ead8;
+  /* the house board; other board themes live in ui/theme and override the --sq-* below */
+  --club-light: #ece3cf;
+  --club-dark: #8fa39a;
+  --club-light-coord: #6f8379;
+  --club-dark-coord: #f2ead8;
+  --club-frame: #3b372f;
+
+  --sq-light: var(--club-light);
+  --sq-dark: var(--club-dark);
+  --sq-light-image: none;
+  --sq-dark-image: none;
+  --sq-light-coord: var(--club-light-coord);
+  --sq-dark-coord: var(--club-dark-coord);
   --sq-last: #d8b75a73;
   --sq-selected: #c9a43ccc;
   --sq-check: radial-gradient(circle, #d2452ee6 0%, #d2452e66 45%, transparent 75%);
   --sq-hint: #26241f38;
-  --frame: #3b372f;
+  --frame: var(--club-frame);
+  --table: var(--bg-deep);
+  --table-ink: var(--ink);
 
   --piece-light: #fbf7ee;
   --piece-dark: #2a2823;
@@ -57,11 +68,11 @@
   --go: #8cc09c;
   --go-wash: #8cc09c24;
 
-  --sq-light: #c9c0ac;
-  --sq-dark: #66786f;
-  --sq-light-coord: #4f6158;
-  --sq-dark-coord: #d9d0bc;
-  --frame: #12110f;
+  --club-light: #c9c0ac;
+  --club-dark: #66786f;
+  --club-light-coord: #4f6158;
+  --club-dark-coord: #d9d0bc;
+  --club-frame: #12110f;
 
   --shadow: 0 1px 2px #0006, 0 6px 18px #0005;
   --shadow-raised: 0 2px 6px #0007, 0 18px 40px #0008;

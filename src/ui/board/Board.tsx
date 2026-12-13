@@ -218,7 +218,7 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
             key={sq}
             data-square={sq}
             className={classes.join(' ')}
-            style={{ gridColumn: col + 1, gridRow: row + 1 }}
+            style={{ gridColumn: col + 1, gridRow: row + 1, '--col': col, '--row': row } as CSSProperties}
             aria-label={squareLabel(sq)}
           >
             {row === 7 && <span className={styles.file}>{'abcdefgh'[fileOf(sq)]}</span>}

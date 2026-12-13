@@ -24,12 +24,24 @@
   position: relative;
 }
 
+/*
+ * Textured themes paint one picture across the whole board: each square shows its own slice of it,
+ * so the wood grain runs on instead of repeating square by square.
+ */
+.light,
+.dark {
+  background-size: 800% 800%;
+  background-position: calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 7);
+}
+
 .light {
-  background: var(--sq-light);
+  background-color: var(--sq-light);
+  background-image: var(--sq-light-image);
 }
 
 .dark {
-  background: var(--sq-dark);
+  background-color: var(--sq-dark);
+  background-image: var(--sq-dark-image);
 }
 
 /* last move: a wash over the square, not a border, so the piece stays the brightest thing */

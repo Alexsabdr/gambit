@@ -4,6 +4,7 @@ import { BISHOP, KING, KNIGHT, PAWN, QUEEN, ROOK, WHITE, type Color } from '@/ch
  * The house piece set, drawn for this board: turned-wood silhouettes on a common plinth,
  * so the six shapes read apart at 30 px and still look like one set at 90.
  * One path per piece; black pieces reuse it with light detail lines on dark fill.
+ * Fill and lines come from CSS variables, so a board theme can turn the same set into wood or glass.
  */
 const PLINTH = 'M11.5 33.5h22a1.6 1.6 0 0 1 1.6 1.6v3.4H9.9v-3.4a1.6 1.6 0 0 1 1.6-1.6z';
 
@@ -62,8 +63,12 @@ export function PieceShape({ type, color }: { type: number; color: Color }) {
   return (
     <g
       className={light ? 'piece-light' : 'piece-dark'}
-      fill={light ? 'var(--piece-light)' : 'var(--piece-dark)'}
-      stroke="var(--piece-line)"
+      // Board themes repaint the set through these variables (boxwood, silver, smoked glass);
+      // the fallbacks are the house colours.
+      style={{
+        fill: light ? 'var(--piece-light-fill, var(--piece-light))' : 'var(--piece-dark-fill, var(--piece-dark))',
+        stroke: 'var(--piece-stroke, var(--piece-line))',
+      }}
       strokeWidth="1.4"
       strokeLinejoin="round"
       strokeLinecap="round"
@@ -72,8 +77,12 @@ export function PieceShape({ type, color }: { type: number; color: Color }) {
       <path d={BODY[type]} />
       {type === QUEEN && CROWN.map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="2" />)}
       <g
-        fill="none"
-        stroke={light ? 'var(--piece-line)' : 'var(--piece-light)'}
+        style={{
+          fill: 'none',
+          stroke: light
+            ? 'var(--piece-detail-light, var(--piece-line))'
+            : 'var(--piece-detail-dark, var(--piece-light))',
+        }}
         strokeWidth="1.1"
         opacity={light ? 0.9 : 0.75}
       >
