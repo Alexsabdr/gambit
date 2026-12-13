@@ -90,6 +90,7 @@ export function Home() {
   const location = useLocation();
   const { game, start } = useGame();
   const [saved, setSaved] = useState(loadSaved);
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const startFen = (location.state as { startFen?: string } | null)?.startFen ?? START_FEN;
   const fromEditor = startFen !== START_FEN;
   const inProgress = game && !game.result && game.moves.length > 0;
@@ -242,9 +243,25 @@ export function Home() {
           options={TIMES.map((t, i) => ({ value: i, label: t.label, note: t.note }))}
         />
 
-        <button type="button" className={`btn btn-go ${styles.start}`} onClick={begin}>
-          {inProgress ? 'Начать новую партию' : 'Начать партию'}
-        </button>
+        {confirmReplace ? (
+          <div className={styles.replace} role="alert">
+            <span>Незаконченная партия пропадёт: в архив попадают только завершённые.</span>
+            <button type="button" className="btn btn-go" onClick={begin}>
+              Всё равно начать
+            </button>
+            <button type="button" className="btn" onClick={() => setConfirmReplace(false)}>
+              Отмена
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={`btn btn-go ${styles.start}`}
+            onClick={() => (inProgress ? setConfirmReplace(true) : begin())}
+          >
+            {inProgress ? 'Начать новую партию' : 'Начать партию'}
+          </button>
+        )}
         {fromEditor && (
           <p className={styles.small}>
             Начальная позиция: <code>{startFen}</code>, ходят{' '}

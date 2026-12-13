@@ -46,6 +46,9 @@ describe('Home', () => {
 
     await act(() => router.navigate('/'));
     expect(screen.getByText('Партия не закончена')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Начать новую партию' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Начать новую партию' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/пропадёт/);
+    fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(router.state.location.pathname).toBe('/');
   });
 });
