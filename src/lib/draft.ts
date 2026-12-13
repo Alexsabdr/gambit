@@ -43,3 +43,17 @@ export function validate(draft: Draft): { fen: string; error: string | null } {
     return { fen: toFen(draft), error: (e as Error).message };
   }
 }
+
+/** The same position with colours swapped and the board turned over: white's problem becomes black's. */
+export function mirror(draft: Draft): Draft {
+  const cells = draft.cells.map((_, i) => {
+    const piece = draft.cells[(7 - (i >> 3)) * 8 + (i & 7)];
+    return piece ? piece ^ 8 : 0;
+  });
+  const castling = draft.castling
+    .split('')
+    .map((c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()))
+    .sort((a, b) => 'KQkq'.indexOf(a) - 'KQkq'.indexOf(b))
+    .join('');
+  return { cells, turn: (draft.turn ^ 8) as Color, castling };
+}

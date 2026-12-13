@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BLACK, makePiece, PAWN, QUEEN, START_FEN, WHITE } from '@/chess';
-import { draftFrom, toFen, validate } from './draft';
+import { draftFrom, mirror, toFen, validate } from './draft';
 
 describe('position draft', () => {
   it('round-trips a FEN', () => {
@@ -27,5 +27,11 @@ describe('position draft', () => {
     const check = [...draft.cells];
     check[12] = makePiece(WHITE, QUEEN); // e2, on the black king's file, with white to move
     expect(validate({ ...draft, cells: check }).error).toBeTruthy();
+  });
+
+  it('mirrors a position for the other side', () => {
+    const fen = 'r3k3/8/8/8/8/8/4P3/4K3 w q - 0 1';
+    expect(toFen(mirror(draftFrom(fen)))).toBe('4k3/4p3/8/8/8/8/8/R3K3 b Q - 0 1');
+    expect(toFen(mirror(mirror(draftFrom(fen))))).toBe(fen);
   });
 });

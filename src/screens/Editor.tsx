@@ -16,7 +16,7 @@ import {
   type Color,
 } from '@/chess';
 import { Piece, pieceName, PieceShape } from '@/ui/piece';
-import { draftFrom, validate } from '@/lib/draft';
+import { draftFrom, mirror, validate } from '@/lib/draft';
 import styles from './Editor.module.css';
 
 const TYPES = [KING, QUEEN, ROOK, BISHOP, KNIGHT, PAWN];
@@ -129,6 +129,9 @@ export function Editor() {
           </button>
           <button type="button" className="btn" onClick={() => setFlipped((f) => !f)}>
             Перевернуть
+          </button>
+          <button type="button" className="btn" onClick={() => setDraft(mirror)} title="Поменять цвета фигур местами">
+            Отразить цвета
           </button>
         </div>
 
