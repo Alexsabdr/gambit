@@ -1,0 +1,12 @@
+{
+  "name": "Gambit — шахматы",
+  "short_name": "Gambit",
+  "description": "Партия с компьютером или вдвоём, часы, анализ и архив партий",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efe9dd",
+  "theme_color": "#2b2a26",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
