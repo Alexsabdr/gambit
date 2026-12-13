@@ -106,12 +106,12 @@ describe('Board', () => {
     };
     right('g1', 'f3');
     right('e5', 'e5');
-    expect(document.querySelectorAll('line')).toHaveLength(1);
-    expect(document.querySelectorAll('circle')).toHaveLength(1);
+    expect(document.querySelectorAll('svg[viewBox="0 0 8 8"] line')).toHaveLength(1);
+    expect(document.querySelectorAll('svg[viewBox="0 0 8 8"] circle')).toHaveLength(1);
     // the same arrow again erases it
     right('g1', 'f3');
-    expect(document.querySelectorAll('line')).toHaveLength(0);
+    expect(document.querySelectorAll('svg[viewBox="0 0 8 8"] line')).toHaveLength(0);
     press('a3');
-    expect(document.querySelectorAll('circle')).toHaveLength(0);
+    expect(document.querySelectorAll('svg[viewBox="0 0 8 8"] circle')).toHaveLength(0);
   });
 });
