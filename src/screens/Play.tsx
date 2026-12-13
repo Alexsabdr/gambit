@@ -5,6 +5,7 @@ import { levelOf } from '@/engine/levels';
 import { useGame } from '@/game/GameProvider';
 import { fenAt, remaining, TERMINATION_TEXT, toPgn, turnAt } from '@/game/state';
 import { captured } from '@/lib/material';
+import { plural } from '@/lib/plural';
 import { useNow } from '@/lib/useNow';
 import { Board } from '@/ui/board';
 import { Clock } from '@/ui/clock/Clock';
@@ -153,7 +154,7 @@ export function Play() {
               <h2 id="result-title">{RESULT_TITLE[game.result.result]}</h2>
               <p className={styles.reason}>
                 {game.result.result.replace(/1\/2/g, '½')} · {TERMINATION_TEXT[game.result.termination]} ·{' '}
-                {Math.ceil(game.moves.length / 2)} ход.
+                {plural(Math.ceil(game.moves.length / 2), ['ход', 'хода', 'ходов'])}
               </p>
               <div className={styles.resultActions}>
                 <button

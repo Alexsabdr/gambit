@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { WHITE } from '@/chess';
 import { TERMINATION_TEXT, toPgn } from '@/game/state';
 import { archive, type ArchivedGame } from '@/lib/archive';
+import { plural } from '@/lib/plural';
 import { Board } from '@/ui/board';
 import { Icon } from '@/ui/icons/Icon';
 import styles from './Archive.module.css';
@@ -114,7 +115,7 @@ export function Archive() {
                 </strong>
                 <span className={styles.meta}>
                   {game.result!.result.replace(/1\/2/g, '½')} · {TERMINATION_TEXT[game.result!.termination]} ·{' '}
-                  {Math.ceil(game.moves.length / 2)} ход.
+                  {plural(Math.ceil(game.moves.length / 2), ['ход', 'хода', 'ходов'])}
                   {game.setup.time && ` · ${game.setup.time.minutes}+${game.setup.time.increment}`}
                   {game.setup.mode === 'computer' && ` · уровень ${game.setup.level}`}
                 </span>

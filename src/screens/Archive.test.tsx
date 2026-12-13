@@ -17,7 +17,7 @@ describe('Archive', () => {
 
     renderApp([{ path: '/', element: <Archive /> }]);
     expect(await screen.findByText('Поражение')).toBeTruthy();
-    expect(screen.getByText(/мат · 2 ход/)).toBeTruthy();
+    expect(screen.getByText(/мат · 2 хода/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Удалить партию' }));
     fireEvent.click(screen.getByRole('button', { name: 'Удалить?' }));
