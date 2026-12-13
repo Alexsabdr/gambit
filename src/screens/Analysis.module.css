@@ -174,3 +174,44 @@
 .side > section {
   flex: 1;
 }
+
+.review {
+  display: grid;
+  gap: 8px;
+}
+
+.progress {
+  position: relative;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.progress span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--go-wash);
+  transition: width 0.3s;
+}
+
+.progress small {
+  position: relative;
+  display: block;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tally {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tally b {
+  color: var(--ink);
+}

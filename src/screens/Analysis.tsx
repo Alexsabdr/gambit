@@ -16,8 +16,12 @@ import { EngineCancelled, EngineClient } from '@/engine/client';
 import type { EngineInfo } from '@/engine/protocol';
 import { formatScore } from '@/engine/search';
 import { fenOf, goTo, lineFrom, playMove, positionOf, type Line } from '@/game/analysis';
+import { tally } from '@/game/review';
+import { useReview } from '@/game/useReview';
+import { plural } from '@/lib/plural';
 import { Board, type Arrow } from '@/ui/board';
 import { EvalBar } from '@/ui/eval/EvalBar';
+import { EvalGraph } from '@/ui/graph/EvalGraph';
 import { Icon } from '@/ui/icons/Icon';
 import { Figurine, Scoresheet } from '@/ui/scoresheet/Scoresheet';
 import styles from './Analysis.module.css';
@@ -54,6 +58,9 @@ export function Analysis() {
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const [engine] = useState(() => new EngineClient());
+  const review = useReview(line);
+  // the live engine rests while the review runs: two searches at once would only slow both down
+  const liveEngine = engineOn && !review.running;
 
   const fen = fenOf(line);
   const position = useMemo(() => positionOf(line), [line]);
@@ -64,7 +71,7 @@ export function Analysis() {
 
   // Analyse the shown position for as long as it is shown; a new position cancels the old search.
   useEffect(() => {
-    if (!engineOn || outcome) return;
+    if (!liveEngine || outcome) return;
     const moves = line.moves.slice(0, line.ply).map((m) => m.uci);
     engine
       .analyse(line.startFen, moves, (i) => setInfo({ ...i, fen }), 40, 30_000)
@@ -73,7 +80,7 @@ export function Analysis() {
       });
     return () => engine.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fen, line.ply, line.startFen, engineOn]);
+  }, [fen, line.ply, line.startFen, liveEngine]);
 
   // ← → through the line, unless the board has focus.
   useEffect(() => {
@@ -88,7 +95,7 @@ export function Analysis() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const current = info && info.fen === fen && engineOn ? info : null;
+  const current = info && info.fen === fen && liveEngine ? info : null;
   const whiteScore =
     outcome?.kind === 'checkmate'
       ? outcome.winner === WHITE
@@ -191,7 +198,33 @@ export function Analysis() {
           )}
         </div>
 
+        {line.moves.length >= 2 && (
+          <div className={styles.review}>
+            {review.review ? (
+              <>
+                <EvalGraph
+                  scores={review.review.scores}
+                  verdicts={review.review.verdicts}
+                  current={line.ply}
+                  onSelect={(p) => setLine((l) => goTo(l, p))}
+                />
+                <ReviewTally verdicts={review.review.verdicts} firstColor={firstColor} />
+              </>
+            ) : review.running ? (
+              <div className={styles.progress} role="progressbar" aria-valuenow={Math.round(review.progress * 100)}>
+                <span style={{ width: `${review.progress * 100}%` }} />
+                <small>Разбираю партию… {Math.round(review.progress * 100)}%</small>
+              </div>
+            ) : (
+              <button type="button" className="btn" onClick={review.start}>
+                Разобрать партию: найти ошибки
+              </button>
+            )}
+          </div>
+        )}
+
         <Scoresheet
+          marks={review.review?.verdicts}
           sans={line.moves.map((m) => m.san)}
           firstColor={firstColor}
           firstNumber={Number(line.startFen.split(' ')[5] ?? 1)}
@@ -265,5 +298,22 @@ export function Analysis() {
         </details>
       </aside>
     </div>
+  );
+}
+
+function ReviewTally({ verdicts, firstColor }: { verdicts: Parameters<typeof tally>[0]; firstColor: Color }) {
+  const sides = tally(verdicts, firstColor);
+  const row = (name: string, side: (typeof sides)['white']) => (
+    <span>
+      <b>{name}</b> {plural(side['??'], ['зевок', 'зевка', 'зевков'])} ·{' '}
+      {plural(side['?'], ['ошибка', 'ошибки', 'ошибок'])} ·{' '}
+      {plural(side['?!'], ['неточность', 'неточности', 'неточностей'])}
+    </span>
+  );
+  return (
+    <p className={styles.tally}>
+      {row('Белые', sides.white)}
+      {row('Чёрные', sides.black)}
+    </p>
   );
 }
