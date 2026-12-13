@@ -55,3 +55,15 @@ export function bookMoves(startFen: string, played: string[]): string[] {
   }
   return [...next];
 }
+
+/**
+ * How far into the book each level reads: a beginner knows the first couple of moves and then
+ * plays by feel, a strong player follows theory to its end.
+ */
+const BOOK_PLIES: Record<number, number> = { 1: 2, 2: 4, 3: 6, 4: 8 };
+
+export function bookMoveFor(level: number, startFen: string, played: string[], random = Math.random): string | null {
+  if (played.length >= (BOOK_PLIES[level] ?? Infinity)) return null;
+  const moves = bookMoves(startFen, played);
+  return moves.length ? moves[Math.floor(random() * moves.length)] : null;
+}

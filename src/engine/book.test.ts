@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromUci, Position, START_FEN } from '@/chess';
-import { bookMoves } from './book';
+import { bookMoveFor, bookMoves } from './book';
 
 describe('opening book', () => {
   it('offers several first moves and follows a line', () => {
@@ -24,5 +24,12 @@ describe('opening book', () => {
       }
     };
     walk([]);
+  });
+
+  it('lets weak levels leave theory early', () => {
+    const played = ['e2e4', 'e7e5', 'g1f3'];
+    expect(bookMoveFor(1, START_FEN, played)).toBeNull();
+    expect(bookMoveFor(8, START_FEN, played, () => 0)).toBe('b8c6');
+    expect(bookMoveFor(1, START_FEN, [], () => 0.99)).toBe('g1f3');
   });
 });

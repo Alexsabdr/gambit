@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { fromUci, Position, toUci, WHITE } from '@/chess';
-import { bookMoves } from './book';
+import { bookMoveFor } from './book';
 import { chooseMove, levelOf } from './levels';
 import type { EngineRequest, EngineResponse } from './protocol';
 import { Searcher, type Iteration } from './search';
@@ -47,9 +47,9 @@ self.onmessage = (event: MessageEvent<EngineRequest>) => {
     const pos = replay(request.fen, request.moves);
     if (request.kind === 'move') {
       // In the opening the book answers at once; the book lines are balanced, so the score is even.
-      const book = bookMoves(request.fen, request.moves);
-      if (book.length > 0) {
-        post({ id: request.id, kind: 'done', best: book[Math.floor(Math.random() * book.length)], score: 0 });
+      const book = bookMoveFor(request.level, request.fen, request.moves);
+      if (book) {
+        post({ id: request.id, kind: 'done', best: book, score: 0 });
         return;
       }
       const choice = chooseMove(searcher, pos, levelOf(request.level));
