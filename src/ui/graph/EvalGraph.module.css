@@ -1,0 +1,42 @@
+.graph {
+  display: block;
+  width: 100%;
+  height: 72px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.black {
+  fill: #3a3832;
+}
+
+.white {
+  fill: #f2ecdf;
+}
+
+.middle {
+  stroke: #8f887a;
+  stroke-width: 0.6;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.cursor {
+  stroke: var(--go);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.blunder,
+.mistake {
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.blunder {
+  fill: var(--accent);
+}
+
+.mistake {
+  fill: #d1792f;
+}
