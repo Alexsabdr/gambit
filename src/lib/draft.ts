@@ -1,0 +1,45 @@
+import { PAWN, pieceToChar, Position, typeOf, WHITE, type Color } from '@/chess';
+
+/** A position being set up by hand: cells can hold anything, it is checked only when used. */
+export interface Draft {
+  /** 64 cells, a1 = 0, h8 = 63; 0 for empty. */
+  cells: number[];
+  turn: Color;
+  castling: string;
+}
+
+export function draftFrom(fen: string): Draft {
+  const pos = Position.fromFen(fen);
+  const cells = Array.from({ length: 64 }, (_, i) => pos.board[(i >> 3) * 16 + (i & 7)]);
+  return { cells, turn: pos.turn, castling: fen.split(' ')[2].replace('-', '') };
+}
+
+export function toFen({ cells, turn, castling }: Draft): string {
+  const rows: string[] = [];
+  for (let rank = 7; rank >= 0; rank--) {
+    let row = '';
+    let gap = 0;
+    for (let file = 0; file < 8; file++) {
+      const piece = cells[rank * 8 + file];
+      if (!piece) gap++;
+      else {
+        row += (gap || '') + pieceToChar(piece);
+        gap = 0;
+      }
+    }
+    rows.push(row + (gap || ''));
+  }
+  return `${rows.join('/')} ${turn === WHITE ? 'w' : 'b'} ${castling || '-'} - 0 1`;
+}
+
+/** Checks the editor makes on top of the FEN parser: pawns cannot stand on the first or last rank. */
+export function validate(draft: Draft): { fen: string; error: string | null } {
+  const pawnOnEdge = draft.cells.some((p, i) => p && typeOf(p) === PAWN && (i < 8 || i >= 56));
+  try {
+    // the parser drops castling rights the pieces cannot back, so the FEN shown is the honest one
+    const fen = Position.fromFen(toFen(draft)).toFen();
+    return { fen, error: pawnOnEdge ? 'Пешка не может стоять на первой или последней горизонтали' : null };
+  } catch (e) {
+    return { fen: toFen(draft), error: (e as Error).message };
+  }
+}
