@@ -137,7 +137,7 @@ export function Play() {
             orientation={bottom}
             moves={g.playable}
             lastMove={lastMove}
-            arrows={game.cursor === null && g.hint ? [g.hint] : []}
+            arrows={game.cursor === null && !game.result && g.hint ? [g.hint] : []}
             onMove={(m) => {
               setDrawOffer(null);
               g.move(m);
