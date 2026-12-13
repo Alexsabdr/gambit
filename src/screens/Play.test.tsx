@@ -49,4 +49,23 @@ describe('Play against the computer', () => {
     expect(screen.queryAllByRole('button', { current: true })).toHaveLength(0);
     expect(screen.getByLabelText('d2, белая пешка')).toBeTruthy();
   });
+
+  it('plays a queued premove as soon as the computer has answered', async () => {
+    renderApp([
+      { path: '/', element: <Home /> },
+      { path: '/play', element: <Play /> },
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Начать партию' }));
+    await screen.findByRole('application');
+
+    press('e2');
+    press('e4');
+    // the computer is thinking: queue the bishop's move
+    press('f1');
+    press('c4');
+    expect(document.querySelector(`[data-square="${parseSquare('c4')}"]`)!.className).toMatch(/premove/);
+
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'c4' })).toBeTruthy());
+  });
 });
