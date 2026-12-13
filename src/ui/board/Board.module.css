@@ -101,6 +101,11 @@
   pointer-events: none;
 }
 
+:root[data-coordinates='off'] .file,
+:root[data-coordinates='off'] .rank {
+  display: none;
+}
+
 .file {
   right: 4px;
   bottom: 3px;

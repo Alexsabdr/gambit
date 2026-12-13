@@ -13,6 +13,7 @@ const PATHS = {
   last: 'M15 4v12M5 4l6 6-6 6',
   sun: 'M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4',
   moon: 'M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z',
+  grid: 'M3 3h14v14H3zM3 10h14M10 3v14',
   more: 'M4.5 10h.01M10 10h.01M15.5 10h.01',
   palette: 'M3 3h6v6H3zM11 11h6v6h-6zM11 3h6v6h-6zM3 11h6v6H3z',
   copy: 'M7 7h10v10H7zM13 7V3H3v10h4',

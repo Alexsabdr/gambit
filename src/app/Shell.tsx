@@ -18,7 +18,7 @@ export function Shell() {
   const [scheme, toggleScheme] = useColorScheme();
   const [menu, setMenu] = useState<'root' | 'boards' | null>(null);
   const [sound, setSound] = useState(soundEnabled);
-  const { theme } = useBoardTheme();
+  const { theme, coordinates, setCoordinates } = useBoardTheme();
   const popover = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
@@ -81,6 +81,17 @@ export function Shell() {
                   <Icon name="palette" />
                   <span>Тема доски</span>
                   <small>{BOARD_THEMES.find((t) => t.id === theme)?.name}</small>
+                </button>
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={coordinates}
+                  className={styles.item}
+                  onClick={() => setCoordinates(!coordinates)}
+                >
+                  <Icon name="grid" />
+                  <span>Координаты</span>
+                  <small>{coordinates ? 'вкл.' : 'выкл.'}</small>
                 </button>
                 <button
                   type="button"

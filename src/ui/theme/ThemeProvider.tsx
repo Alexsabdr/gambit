@@ -5,7 +5,16 @@ import { DEFAULT_THEME, isThemeId, themeStylesheet, type BoardThemeId } from './
 const KEY = 'gambit.board-theme';
 const stylesheet = themeStylesheet();
 
-const ThemeContext = createContext<{ theme: BoardThemeId; setTheme: (id: BoardThemeId) => void } | null>(null);
+interface ThemeValue {
+  theme: BoardThemeId;
+  setTheme: (id: BoardThemeId) => void;
+  /** Letters and numbers along the board's edges. */
+  coordinates: boolean;
+  setCoordinates: (on: boolean) => void;
+}
+
+const ThemeContext = createContext<ThemeValue | null>(null);
+const COORDS_KEY = 'gambit.coordinates';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<BoardThemeId>(() => {
@@ -13,13 +22,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return isThemeId(saved) ? saved : DEFAULT_THEME;
   });
 
+  const [coordinates, setCoordinates] = useState(() => localStorage.getItem(COORDS_KEY) !== 'off');
+
+  useEffect(() => {
+    document.documentElement.dataset.coordinates = coordinates ? 'on' : 'off';
+    localStorage.setItem(COORDS_KEY, coordinates ? 'on' : 'off');
+  }, [coordinates]);
+
   useEffect(() => {
     document.documentElement.dataset.boardTheme = theme;
     localStorage.setItem(KEY, theme);
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, coordinates, setCoordinates }}>
       <style>{stylesheet}</style>
       <PieceDefs />
       {children}
