@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import {
   BISHOP,
@@ -123,7 +123,7 @@ export function Editor() {
       <div className={styles.boardColumn}>
         {palette(flipped ? WHITE : BLACK)}
         <div className={styles.board} role="grid" aria-label="Расстановка">
-          {order.map((index) => {
+          {order.map((index, cell) => {
             const piece = draft.cells[index];
             const light = ((index >> 3) + (index & 7)) % 2 === 1;
             const name = 'abcdefgh'[index & 7] + ((index >> 3) + 1);
@@ -132,6 +132,7 @@ export function Editor() {
                 key={index}
                 type="button"
                 className={light ? styles.light : styles.dark}
+                style={{ '--col': cell & 7, '--row': cell >> 3 } as CSSProperties}
                 aria-label={piece ? `${name}, ${pieceName(typeOf(piece), colorOf(piece))}` : name}
                 onClick={() => put(index)}
                 onContextMenu={(e) => {
