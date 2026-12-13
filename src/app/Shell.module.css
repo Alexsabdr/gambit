@@ -1,0 +1,163 @@
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 60px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font: 700 23px/1 var(--serif);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.mark svg {
+  width: 30px;
+  height: 30px;
+}
+
+.mark rect {
+  fill: var(--ink);
+}
+
+.mark path {
+  fill: var(--bg);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav a {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a:hover {
+  color: var(--ink);
+}
+
+.nav a.active {
+  color: var(--ink);
+}
+
+/* the active section is underlined in red ink, like a ruled line on the scoresheet */
+.nav a.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -11px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.popoverAnchor {
+  position: relative;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: 260px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow:
+    var(--shadow-raised),
+    0 0 0 1px var(--line);
+}
+
+.wide {
+  gap: 10px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 10px 12px 12px;
+}
+
+.item,
+.backLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  text-align: left;
+}
+
+.item:hover,
+.backLink:hover {
+  background: var(--bg);
+}
+
+.item svg,
+.backLink svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.item small {
+  margin-left: auto;
+  color: var(--faint);
+}
+
+.backLink {
+  justify-self: start;
+  padding: 4px 8px 4px 4px;
+}
+
+.main {
+  min-width: 0;
+  padding: 28px;
+}
+
+@media (max-width: 760px) {
+  .header {
+    gap: 12px;
+    padding: 0 14px;
+  }
+
+  .mark span {
+    display: none;
+  }
+
+  .main {
+    padding: 16px 12px 28px;
+  }
+}
