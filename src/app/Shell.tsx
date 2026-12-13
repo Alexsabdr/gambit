@@ -39,6 +39,13 @@ export function Shell() {
 
   return (
     <div className={styles.shell} data-route={location.pathname.split('/')[1] || 'home'}>
+      <a
+        href="#main"
+        className={styles.skip}
+        onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}
+      >
+        К содержимому
+      </a>
       <header className={styles.header}>
         <NavLink to="/" className={styles.mark} aria-label="Gambit — на главную">
           <svg viewBox="0 0 32 32" aria-hidden>
@@ -115,7 +122,7 @@ export function Shell() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
     </div>
