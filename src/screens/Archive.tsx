@@ -33,6 +33,7 @@ export function Archive() {
   const [games, setGames] = useState<ArchivedGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'win' | 'draw' | 'loss'>('all');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,6 +48,8 @@ export function Archive() {
     setGames((list) => list?.filter((g) => g.id !== id) ?? null);
     setConfirm(null);
   }
+
+  const shown = games?.filter((g) => filter === 'all' || outcomeFor(g).tone === filter);
 
   const stats = games?.reduce(
     (acc, g) => {
@@ -81,6 +84,39 @@ export function Archive() {
         )}
       </header>
 
+      {games && games.length > 0 && (
+        <div className={styles.toolbar}>
+          <div className={styles.filters} role="radiogroup" aria-label="Показать">
+            {(
+              [
+                ['all', 'Все'],
+                ['win', 'Победы'],
+                ['draw', 'Ничьи'],
+                ['loss', 'Поражения'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={filter === value}
+                onClick={() => setFilter(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => download('gambit-archive.pgn', games.map((g) => toPgn(g.game)).join('\n\n'))}
+          >
+            <Icon name="download" />
+            Все партии в PGN
+          </button>
+        </div>
+      )}
+
       {error && <p className={styles.error}>{error}</p>}
       {games?.length === 0 && (
         <div className={styles.empty}>
@@ -92,7 +128,7 @@ export function Archive() {
       )}
 
       <ul className={styles.list}>
-        {games?.map((entry) => {
+        {shown?.map((entry) => {
           const { game } = entry;
           const outcome = outcomeFor(entry);
           const last = game.moves.at(-1);
@@ -164,6 +200,7 @@ export function Archive() {
           );
         })}
       </ul>
+      {shown?.length === 0 && games!.length > 0 && <p className={styles.none}>Таких партий пока нет.</p>}
     </div>
   );
 }
