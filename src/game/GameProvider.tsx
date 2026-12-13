@@ -46,6 +46,7 @@ const GameContext = createContext<GameApi | null>(null);
 
 /** Never move instantly: an answer in 10 ms feels like a glitch, not like a reply. */
 const MIN_THINK_MS = 350;
+const LOW_TIME_MS = 10_000;
 
 type Holder = { state: GameState | null };
 type Action = { type: 'start'; game: GameState } | { type: 'game'; action: Parameters<typeof gameReducer>[1] };
@@ -158,6 +159,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }, 0);
     return () => clearTimeout(timer);
   }, [computerTurn, premove, position, game, dispatch]);
+
+  // Ten seconds left on the person's clock: one quiet beep, as a real clock's warning would.
+  useEffect(() => {
+    if (!game?.clocks || game.result || game.turnStartedAt === null) return;
+    const mover = turnAt(game);
+    if (game.setup.mode === 'computer' && mover !== game.setup.humanColor) return;
+    const left = remaining(game, Date.now())![mover === 0 ? 0 : 1];
+    if (left <= LOW_TIME_MS) return;
+    const timer = setTimeout(() => play('low-time'), left - LOW_TIME_MS);
+    return () => clearTimeout(timer);
+  }, [game]);
 
   // A hint belongs to one position.
   const [hintFor, setHintFor] = useState(plies);
