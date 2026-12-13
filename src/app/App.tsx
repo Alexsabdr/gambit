@@ -1,5 +1,6 @@
 import { createHashRouter, RouterProvider } from 'react-router';
 import { GameProvider } from '@/game/GameProvider';
+import { AppError } from '@/screens/AppError';
 import { Home } from '@/screens/Home';
 import { NotFound } from '@/screens/NotFound';
 import { Play } from '@/screens/Play';
@@ -10,6 +11,7 @@ import { Shell } from './Shell';
 const router = createHashRouter([
   {
     element: <Shell />,
+    errorElement: <AppError />,
     children: [
       { index: true, element: <Home /> },
       { path: 'play', element: <Play /> },
