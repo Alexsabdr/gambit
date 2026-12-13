@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { fromUci, parseSquare, type Move, type Position } from '@/chess';
+import { fromUci, parseSquare, toUci, type Move, type Position } from '@/chess';
 import { EngineCancelled, EngineClient } from '@/engine/client';
 import { archive } from '@/lib/archive';
 import { loadCurrent, saveCurrent } from '@/lib/persist';
@@ -163,7 +163,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         .legalMoves()
         .find((m) => m.from === move.from && m.to === move.to && m.promotion === move.promotion);
       if (!legal) return;
-      dispatch({ type: 'move', uci: toUciLocal(move), at: Date.now() });
+      dispatch({ type: 'move', uci: toUci(move), at: Date.now() });
     },
     takeback() {
       if (!game) return;
@@ -216,11 +216,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return <GameContext.Provider value={api}>{children}</GameContext.Provider>;
 }
-
-const toUciLocal = (m: Move) => {
-  const name = (sq: number) => 'abcdefgh'[sq & 7] + ((sq >> 4) + 1);
-  return name(m.from) + name(m.to) + (m.promotion ? ' pnbrqk'[m.promotion] : '');
-};
 
 export function useGame(): GameApi {
   const api = useContext(GameContext);
