@@ -6,6 +6,7 @@ import { levelOf } from '@/engine/levels';
 import { useGame } from '@/game/GameProvider';
 import { fenAt, remaining, TERMINATION_TEXT, toPgn, turnAt } from '@/game/state';
 import { captured } from '@/lib/material';
+import { downloadText, pgnName } from '@/lib/download';
 import { plural } from '@/lib/plural';
 import { speakMove } from '@/lib/speech';
 import { useNow } from '@/lib/useNow';
@@ -207,6 +208,15 @@ export function Play() {
                 <button type="button" className="btn" onClick={copyPgn}>
                   <Icon name="copy" />
                   {copied ? 'Скопировано' : 'PGN'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-icon"
+                  aria-label="Скачать PGN"
+                  title="Скачать PGN"
+                  onClick={() => downloadText(pgnName(game.startedAt), toPgn(game))}
+                >
+                  <Icon name="download" />
                 </button>
               </div>
               <button
