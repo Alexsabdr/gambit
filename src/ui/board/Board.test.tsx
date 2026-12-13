@@ -1,0 +1,72 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { parseSquare, Position, START_FEN, toUci, type Move } from '@/chess';
+import { Board } from './Board';
+
+/** jsdom has no layout: presses go to the square elements, as a click without movement does in the browser. */
+const square = (name: string) => document.querySelector(`[data-square="${parseSquare(name)}"]`)!;
+const press = (name: string) => {
+  fireEvent.pointerDown(square(name), { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
+  fireEvent.pointerUp(square(name), { pointerId: 1, clientX: 0, clientY: 0 });
+};
+
+function setup(fen = START_FEN) {
+  const onMove = vi.fn<(m: Move) => void>();
+  const pos = Position.fromFen(fen);
+  render(<Board fen={fen} orientation={pos.turn} moves={pos.legalMoves()} onMove={onMove} />);
+  return onMove;
+}
+
+describe('Board', () => {
+  it('moves with two clicks', () => {
+    const onMove = setup();
+    press('e2');
+    press('e4');
+    expect(onMove).toHaveBeenCalledOnce();
+    expect(toUci(onMove.mock.calls[0][0])).toBe('e2e4');
+  });
+
+  it('shows where the selected piece can go', () => {
+    setup();
+    press('g1');
+    expect(square('f3').className).toMatch(/hint/);
+    expect(square('h3').className).toMatch(/hint/);
+    expect(square('e2').className).not.toMatch(/hint/);
+  });
+
+  it('ignores the opponent’s pieces and illegal targets', () => {
+    const onMove = setup();
+    press('e7');
+    press('e5');
+    press('e2');
+    press('e5');
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('asks which piece a pawn becomes', () => {
+    const onMove = setup('7k/P7/8/8/8/8/8/K7 w - - 0 1');
+    press('a7');
+    press('a8');
+    expect(onMove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'белый конь' }));
+    expect(toUci(onMove.mock.calls[0][0])).toBe('a7a8n');
+  });
+
+  it('can be played from the keyboard', () => {
+    const onMove = setup();
+    const board = screen.getByRole('application');
+    act(() => board.focus());
+    // the cursor starts on e2 for white
+    fireEvent.keyDown(board, { key: 'Enter' });
+    fireEvent.keyDown(board, { key: 'ArrowUp' });
+    fireEvent.keyDown(board, { key: 'ArrowUp' });
+    fireEvent.keyDown(board, { key: 'Enter' });
+    expect(toUci(onMove.mock.calls[0][0])).toBe('e2e4');
+  });
+
+  it('names the pieces for screen readers', () => {
+    setup();
+    expect(square('e1').getAttribute('aria-label')).toBe('e1, белый король');
+    expect(square('e4').getAttribute('aria-label')).toBe('e4');
+  });
+});

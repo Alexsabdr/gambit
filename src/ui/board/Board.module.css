@@ -1,0 +1,203 @@
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 6px var(--frame),
+    0 0 0 7px color-mix(in srgb, var(--frame) 60%, white),
+    var(--shadow-raised);
+  user-select: none;
+  touch-action: none;
+  outline: none;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.square {
+  position: relative;
+}
+
+.light {
+  background: var(--sq-light);
+}
+
+.dark {
+  background: var(--sq-dark);
+}
+
+/* last move: a wash over the square, not a border, so the piece stays the brightest thing */
+.last::after,
+.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sq-last);
+}
+
+.selected::after {
+  background: var(--sq-selected);
+}
+
+.check {
+  background-image: var(--sq-check);
+}
+
+.hint::before {
+  content: '';
+  position: absolute;
+  inset: 37%;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--sq-hint);
+  pointer-events: none;
+}
+
+.capture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(circle, transparent 62%, var(--sq-hint) 64%);
+  pointer-events: none;
+}
+
+.board:focus-visible .cursor {
+  box-shadow: inset 0 0 0 3px var(--go);
+  z-index: 3;
+}
+
+.file,
+.rank {
+  position: absolute;
+  z-index: 1;
+  font: 600 clamp(8px, 1.4vmin, 12px) / 1 var(--sans);
+  pointer-events: none;
+}
+
+.file {
+  right: 4px;
+  bottom: 3px;
+}
+
+.rank {
+  top: 4px;
+  left: 4px;
+}
+
+.light .file,
+.light .rank {
+  color: var(--sq-light-coord);
+}
+
+.dark .file,
+.dark .rank {
+  color: var(--sq-dark-coord);
+}
+
+.pieces,
+.arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pieces {
+  z-index: 3;
+  overflow: visible;
+}
+
+.pieces :global(.piece-light),
+.pieces :global(.piece-dark) {
+  filter: drop-shadow(0 1.2px 0.6px #0000002e);
+}
+
+.arrive {
+  animation: arrive 0.18s cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+
+@keyframes arrive {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.lifted {
+  opacity: 0.3;
+}
+
+.floating {
+  position: absolute;
+  z-index: 10;
+  width: 12.5%;
+  height: 12.5%;
+  transform: translate(-50%, -58%) scale(1.12);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px #0000004d);
+}
+
+.arrows {
+  z-index: 4;
+}
+
+.arrows line {
+  stroke-width: 0.17;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.arrows .best,
+.arrows path.best {
+  stroke: var(--go);
+  fill: var(--go);
+}
+
+.arrows .threat,
+.arrows path.threat {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.arrows .hint,
+.arrows path.hint {
+  stroke: #c9a43c;
+  fill: #c9a43c;
+}
+
+.promotionShade {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #1d1b1766;
+}
+
+.promotion {
+  position: absolute;
+  display: grid;
+  width: 12.5%;
+  height: 50%;
+  grid-template-rows: repeat(4, 1fr);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-raised);
+}
+
+.promotion button {
+  padding: 6%;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.promotion button:hover,
+.promotion button:focus-visible {
+  background: var(--sq-last);
+}
