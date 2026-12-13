@@ -30,10 +30,19 @@ interface Saved {
   time: number;
   white: string;
   black: string;
+  autoFlip: boolean;
 }
 
 function loadSaved(): Saved {
-  const fallback: Saved = { mode: 'computer', color: 'white', level: 3, time: 0, white: 'Белые', black: 'Чёрные' };
+  const fallback: Saved = {
+    mode: 'computer',
+    color: 'white',
+    level: 3,
+    time: 0,
+    white: 'Белые',
+    black: 'Чёрные',
+    autoFlip: false,
+  };
   try {
     return { ...fallback, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Saved>) };
   } catch {
@@ -102,6 +111,7 @@ export function Home() {
       white: saved.mode === 'friend' ? saved.white || 'Белые' : humanColor === WHITE ? 'Вы' : `Компьютер · ${computer}`,
       black:
         saved.mode === 'friend' ? saved.black || 'Чёрные' : humanColor === BLACK ? 'Вы' : `Компьютер · ${computer}`,
+      autoFlip: saved.mode === 'friend' && saved.autoFlip,
     };
     start(setup);
     navigate('/play');
@@ -212,6 +222,14 @@ export function Home() {
                 <input value={saved.black} maxLength={40} onChange={(e) => update({ black: e.target.value })} />
               </label>
             </div>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={saved.autoFlip}
+                onChange={(e) => update({ autoFlip: e.target.checked })}
+              />
+              Поворачивать доску к тому, кто ходит
+            </label>
           </fieldset>
         )}
 
