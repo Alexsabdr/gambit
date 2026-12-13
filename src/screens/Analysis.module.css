@@ -1,6 +1,7 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(300px, 380px);
+  grid-template-columns: auto minmax(300px, 380px);
+  align-items: start;
   justify-content: center;
   gap: 32px;
   max-width: 1180px;
@@ -10,7 +11,7 @@
 .boardRow {
   display: flex;
   gap: 14px;
-  width: min(100%, calc(100vh - 60px - 56px + 36px));
+  width: min(calc(100vw - 56px - 380px - 32px), calc(100vh - 60px - 56px + 36px - 14px));
   min-width: 280px;
 }
 
@@ -21,8 +22,8 @@
 }
 
 .side {
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   height: min(calc(100vh - 60px - 56px), 760px);
   min-height: 440px;
@@ -163,10 +164,13 @@
   .side {
     height: auto;
     min-height: 0;
-    grid-template-rows: none;
   }
 
   .side section {
     max-height: 260px;
   }
+}
+
+.side > section {
+  flex: 1;
 }
