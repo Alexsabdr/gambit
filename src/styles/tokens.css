@@ -1,0 +1,68 @@
+/*
+ * "Шахматный клуб": warm paper, ink, a board in ivory and sage instead of the usual brown or green,
+ * the move list as a tournament scoresheet. The dark theme is the same club in the evening.
+ */
+:root {
+  --sans: 'Manrope Variable', system-ui, sans-serif;
+  --serif: 'Alegreya', Georgia, serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bg: #efe9dd;
+  --bg-deep: #e4dccb;
+  --surface: #f8f4ec;
+  --paper: #fcfaf4;
+  --ink: #26241f;
+  --muted: #6d675b;
+  --faint: #9a9384;
+  --line: #d6cdb9;
+  --rule: #e6dfd0;
+
+  --accent: #a3412b; /* red ink: the scoresheet's printed lines, resign, flag */
+  --accent-wash: #a3412b1a;
+  --go: #3f6b4f; /* felt green: your turn, win */
+  --go-wash: #3f6b4f1f;
+
+  --sq-light: #ece3cf;
+  --sq-dark: #8fa39a;
+  --sq-light-coord: #6f8379;
+  --sq-dark-coord: #f2ead8;
+  --sq-last: #d8b75a73;
+  --sq-selected: #c9a43ccc;
+  --sq-check: radial-gradient(circle, #d2452ee6 0%, #d2452e66 45%, transparent 75%);
+  --sq-hint: #26241f38;
+  --frame: #3b372f;
+
+  --piece-light: #fbf7ee;
+  --piece-dark: #2a2823;
+  --piece-line: #23211c;
+
+  --shadow: 0 1px 2px #2b241414, 0 6px 18px #2b241414;
+  --shadow-raised: 0 2px 6px #2b24141f, 0 18px 40px #2b241426;
+  --radius: 10px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #1f1e1b;
+  --bg-deep: #181715;
+  --surface: #2a2925;
+  --paper: #2f2e29;
+  --ink: #ebe5d8;
+  --muted: #aaa292;
+  --faint: #7d776b;
+  --line: #45423b;
+  --rule: #3a3833;
+
+  --accent: #e07a5f;
+  --accent-wash: #e07a5f24;
+  --go: #8cc09c;
+  --go-wash: #8cc09c24;
+
+  --sq-light: #c9c0ac;
+  --sq-dark: #66786f;
+  --sq-light-coord: #4f6158;
+  --sq-dark-coord: #d9d0bc;
+  --frame: #12110f;
+
+  --shadow: 0 1px 2px #0006, 0 6px 18px #0005;
+  --shadow-raised: 0 2px 6px #0007, 0 18px 40px #0008;
+}
