@@ -6,6 +6,7 @@ import { useGame } from '@/game/GameProvider';
 import { fenAt, remaining, TERMINATION_TEXT, toPgn, turnAt } from '@/game/state';
 import { captured } from '@/lib/material';
 import { plural } from '@/lib/plural';
+import { speakMove } from '@/lib/speech';
 import { useNow } from '@/lib/useNow';
 import { Board } from '@/ui/board';
 import { Clock } from '@/ui/clock/Clock';
@@ -37,17 +38,21 @@ export function Play() {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // ← and → walk through the game, unless the board itself has focus and wants the arrows.
+  // Keys: ← → walk through the game (unless the board has focus and wants the arrows), F flips the board,
+  // H asks for a hint. Letters are read by their place on the keyboard, so they work in the Russian layout too.
   useEffect(() => {
     if (!game) return;
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (target.closest('[role="application"], input, textarea')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || target.closest('input, textarea')) return;
+      const onBoard = !!target.closest('[role="application"]');
       const current = game.cursor ?? game.moves.length;
-      if (e.key === 'ArrowLeft') g.view(current - 1);
-      else if (e.key === 'ArrowRight') g.view(current + 1);
-      else if (e.key === 'Home') g.view(0);
-      else if (e.key === 'End') g.view(null);
+      if (e.key === 'ArrowLeft' && !onBoard) g.view(current - 1);
+      else if (e.key === 'ArrowRight' && !onBoard) g.view(current + 1);
+      else if (e.key === 'Home' && !onBoard) g.view(0);
+      else if (e.key === 'End' && !onBoard) g.view(null);
+      else if (e.code === 'KeyF') setFlipped((f) => !f);
+      else if (e.code === 'KeyH' && game.setup.mode === 'computer' && !g.thinking) g.askHint();
       else return;
       e.preventDefault();
     };
@@ -80,6 +85,10 @@ export function Play() {
     ? { from: parseSquare(shownMove.slice(0, 2))!, to: parseSquare(shownMove.slice(2, 4))! }
     : null;
   const firstColor = turnAt(game, 0);
+  const lastPlayed = game.moves.at(-1);
+  const lastSpoken = lastPlayed
+    ? `${turnAt(game, game.moves.length - 1) === WHITE ? 'Белые' : 'Чёрные'}: ${speakMove(lastPlayed.san)}`
+    : '';
   const firstNumber = Number(setup.startFen.split(' ')[5] ?? 1);
 
   const status = game.result
@@ -203,6 +212,9 @@ export function Play() {
         <p className={styles.status} aria-live="polite">
           {g.thinking && <span className={styles.dots} aria-hidden />}
           {status}
+        </p>
+        <p className="visually-hidden" aria-live="polite">
+          {lastSpoken}
         </p>
 
         {drawOffer !== null && !game.result && (
@@ -328,6 +340,15 @@ export function Play() {
             )}
           </div>
         )}
+        <p className={styles.keys}>
+          <kbd>←</kbd> <kbd>→</kbd> ходы · <kbd>F</kbd> перевернуть
+          {setup.mode === 'computer' && (
+            <>
+              {' '}
+              · <kbd>H</kbd> подсказка
+            </>
+          )}
+        </p>
       </aside>
     </div>
   );
