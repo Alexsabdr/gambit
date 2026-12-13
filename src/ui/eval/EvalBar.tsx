@@ -1,17 +1,9 @@
-import { MATE } from '@/engine/search';
+import { winChance } from '@/game/review';
 import styles from './EvalBar.module.css';
 
-/**
- * How the engine sees it, from white's side: the white part grows with white's advantage.
- * Centipawns go through a logistic curve, so +1 is visible and +8 does not push the bar off the board.
- */
-export function evalShare(score: number): number {
-  if (Math.abs(score) > MATE - 1000) return score > 0 ? 1 : 0;
-  return 1 / (1 + Math.exp(-score / 250));
-}
-
+/** How the engine sees it, from white's side: the white part grows with white's chances. */
 export function EvalBar({ score, label, flipped }: { score: number | null; label: string; flipped: boolean }) {
-  const white = score === null ? 0.5 : evalShare(score);
+  const white = score === null ? 0.5 : winChance(score);
   return (
     <div
       className={`${styles.bar} ${flipped ? styles.flipped : ''}`}
