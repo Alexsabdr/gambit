@@ -1,8 +1,5 @@
 import { createHashRouter, RouterProvider } from 'react-router';
 import { GameProvider } from '@/game/GameProvider';
-import { Analysis } from '@/screens/Analysis';
-import { Archive } from '@/screens/Archive';
-import { Editor } from '@/screens/Editor';
 import { Home } from '@/screens/Home';
 import { NotFound } from '@/screens/NotFound';
 import { Play } from '@/screens/Play';
@@ -16,9 +13,10 @@ const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'play', element: <Play /> },
-      { path: 'analysis', element: <Analysis /> },
-      { path: 'archive', element: <Archive /> },
-      { path: 'editor', element: <Editor /> },
+      // the screens one opens less often come in their own chunks, so the first load stays small
+      { path: 'analysis', lazy: () => import('@/screens/Analysis').then((m) => ({ Component: m.Analysis })) },
+      { path: 'archive', lazy: () => import('@/screens/Archive').then((m) => ({ Component: m.Archive })) },
+      { path: 'editor', lazy: () => import('@/screens/Editor').then((m) => ({ Component: m.Editor })) },
       { path: '*', element: <NotFound /> },
     ],
   },
