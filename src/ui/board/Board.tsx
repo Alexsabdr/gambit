@@ -75,6 +75,9 @@ export function Board({
   const [cursor, setCursor] = useState<Square>(() => (orientation === WHITE ? 0x14 : 0x64));
   // A dropped piece is already where it belongs: animating it again from the start square would look like a jump.
   const [dropped, setDropped] = useState<string | null>(null);
+  // The person's own marks, drawn with the right button: arrows between squares and rings on squares.
+  const [marks, setMarks] = useState<{ arrows: Arrow[]; circles: Square[] }>({ arrows: [], circles: [] });
+  const [markFrom, setMarkFrom] = useState<Square | null>(null);
 
   const position = useMemo(() => Position.fromFen(fen), [fen]);
   const board = position.board;
@@ -86,6 +89,7 @@ export function Board({
     setShownFen(fen);
     setSelected(null);
     setPromotion(null);
+    setMarks({ arrows: [], circles: [] });
   }
 
   // Without moves of its own the board offers premoves, if it was given any.
@@ -124,11 +128,40 @@ export function Board({
     setSelected(selected === sq || !movable(sq) ? null : sq);
   }
 
-  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (e.button !== 0 || promotion) return;
+  const squareOf = (e: PointerEvent<HTMLDivElement>): Square | null => {
     const sq = squareAtPoint(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect(), orientation);
     const target = Number((e.target as HTMLElement).closest<HTMLElement>('[data-square]')?.dataset.square ?? sq);
-    if (target === null || Number.isNaN(target)) return;
+    return Number.isNaN(target) ? null : target;
+  };
+
+  /** Right button up: a ring if it stayed on one square, an arrow otherwise; drawing the same again erases it. */
+  function finishMark(to: Square | null) {
+    const from = markFrom;
+    setMarkFrom(null);
+    if (from === null || to === null) return;
+    setMarks(({ arrows, circles }) => {
+      if (from === to) {
+        return { arrows, circles: circles.includes(to) ? circles.filter((c) => c !== to) : [...circles, to] };
+      }
+      const exists = arrows.some((a) => a.from === from && a.to === to);
+      return {
+        circles,
+        arrows: exists
+          ? arrows.filter((a) => !(a.from === from && a.to === to))
+          : [...arrows, { from, to, tone: 'mark' }],
+      };
+    });
+  }
+
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.button === 2) {
+      setMarkFrom(squareOf(e));
+      return;
+    }
+    if (e.button !== 0 || promotion) return;
+    const target = squareOf(e);
+    if (target === null) return;
+    if (marks.arrows.length || marks.circles.length) setMarks({ arrows: [], circles: [] });
     setCursor(target);
     if (selected !== null && selected !== target && tryMove(selected, target, false)) return;
     if (!movable(target)) {
@@ -159,6 +192,10 @@ export function Board({
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
+    if (e.button === 2) {
+      finishMark(squareOf(e));
+      return;
+    }
     if (!drag || e.pointerId !== drag.pointerId) return;
     setDrag(null);
     if (!drag.moved) {
@@ -229,6 +266,7 @@ export function Board({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={() => setDrag(null)}
+      onContextMenu={(e) => e.preventDefault()}
       onKeyDown={onKeyDown}
     >
       {SQUARES.map((sq) => {
@@ -276,7 +314,7 @@ export function Board({
         })}
       </svg>
 
-      <Arrows arrows={arrows} orientation={orientation} />
+      <Arrows arrows={[...arrows, ...marks.arrows]} circles={marks.circles} orientation={orientation} />
 
       {drag?.moved && (
         <svg className={styles.floating} viewBox="0 0 45 45" style={{ left: drag.x, top: drag.y }} aria-hidden>

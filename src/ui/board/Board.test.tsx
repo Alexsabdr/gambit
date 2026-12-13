@@ -97,4 +97,21 @@ describe('Board', () => {
     press('a4');
     expect(onPremove).toHaveBeenLastCalledWith(null);
   });
+
+  it('draws the person’s own arrows and rings with the right button, and clears them with the left', () => {
+    setup();
+    const right = (from: string, to: string) => {
+      fireEvent.pointerDown(square(from), { button: 2, pointerId: 2 });
+      fireEvent.pointerUp(square(to), { button: 2, pointerId: 2 });
+    };
+    right('g1', 'f3');
+    right('e5', 'e5');
+    expect(document.querySelectorAll('line')).toHaveLength(1);
+    expect(document.querySelectorAll('circle')).toHaveLength(1);
+    // the same arrow again erases it
+    right('g1', 'f3');
+    expect(document.querySelectorAll('line')).toHaveLength(0);
+    press('a3');
+    expect(document.querySelectorAll('circle')).toHaveLength(0);
+  });
 });

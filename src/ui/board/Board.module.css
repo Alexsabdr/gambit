@@ -186,6 +186,19 @@
   fill: var(--accent);
 }
 
+.arrows .mark,
+.arrows path.mark {
+  stroke: #d1792f;
+  fill: #d1792f;
+}
+
+.arrows .ring {
+  fill: none;
+  stroke: #d1792f;
+  stroke-width: 0.07;
+  opacity: 0.85;
+}
+
 .arrows .hint,
 .arrows path.hint {
   stroke: #c9a43c;

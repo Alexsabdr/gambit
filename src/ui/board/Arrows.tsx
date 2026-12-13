@@ -5,16 +5,25 @@ import styles from './Board.module.css';
 export interface Arrow {
   from: Square;
   to: Square;
-  tone?: 'best' | 'threat' | 'hint';
+  tone?: 'best' | 'threat' | 'hint' | 'mark';
 }
 
 /** Arrows over the board for the engine's best move or a hint; drawn in square units, 0..8. */
-export function Arrows({ arrows, orientation }: { arrows: Arrow[]; orientation: Color }) {
-  if (arrows.length === 0) return null;
+export function Arrows({
+  arrows,
+  circles = [],
+  orientation,
+}: {
+  arrows: Arrow[];
+  /** Squares the person has ringed with the right mouse button. */
+  circles?: Square[];
+  orientation: Color;
+}) {
+  if (arrows.length === 0 && circles.length === 0) return null;
   return (
     <svg className={styles.arrows} viewBox="0 0 8 8" aria-hidden>
       <defs>
-        {(['best', 'threat', 'hint'] as const).map((tone) => (
+        {(['best', 'threat', 'hint', 'mark'] as const).map((tone) => (
           <marker
             key={tone}
             id={`head-${tone}-${orientation === WHITE ? 'w' : 'b'}`}
@@ -29,6 +38,10 @@ export function Arrows({ arrows, orientation }: { arrows: Arrow[]; orientation: 
           </marker>
         ))}
       </defs>
+      {circles.map((sq) => {
+        const { col, row } = cellOf(sq, orientation);
+        return <circle key={`c${sq}`} cx={col + 0.5} cy={row + 0.5} r="0.44" className={styles.ring} />;
+      })}
       {arrows.map(({ from, to, tone = 'best' }) => {
         const a = cellOf(from, orientation);
         const b = cellOf(to, orientation);
