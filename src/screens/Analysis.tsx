@@ -182,7 +182,7 @@ export function Analysis() {
                   {pv.map((m, i) => (
                     <span key={i}>
                       {m.number !== null && `${m.number}${m.color === WHITE ? '.' : '…'}${NBSP}`}
-                      <Figurine san={m.san} color={m.color} />
+                      <Figurine san={m.san} />
                     </span>
                   ))}
                 </>

@@ -21,6 +21,7 @@
   --accent-wash: #a3412b1a;
   --go: #3f6b4f; /* felt green: your turn, win */
   --go-wash: #3f6b4f1f;
+  --pen: #26427a; /* ballpoint blue: moves on the scoresheet are written by hand */
 
   /* the house board; other board themes live in ui/theme and override the --sq-* below */
   --club-light: #ece3cf;
@@ -67,6 +68,7 @@
   --accent-wash: #e07a5f24;
   --go: #8cc09c;
   --go-wash: #8cc09c24;
+  --pen: #a9c0ec;
 
   --club-light: #c9c0ac;
   --club-dark: #66786f;

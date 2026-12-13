@@ -75,8 +75,7 @@
   border: 0;
   border-radius: 4px;
   background: none;
-  /* a pen's dark blue, as if the player wrote it in */
-  color: color-mix(in srgb, #1f3b73 70%, var(--ink));
+  color: var(--pen);
   font: 500 15px/1 var(--mono);
   text-align: left;
 }

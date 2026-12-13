@@ -1,12 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { BISHOP, KING, KNIGHT, QUEEN, ROOK, type Color } from '@/chess';
+import { BISHOP, KING, KNIGHT, QUEEN, ROOK, WHITE, type Color } from '@/chess';
 import { Piece } from '@/ui/piece';
 import styles from './Scoresheet.module.css';
 
 const FIGURE: Record<string, number> = { K: KING, Q: QUEEN, R: ROOK, B: BISHOP, N: KNIGHT };
 
-/** Figurine notation: "Nf3" is written with a small knight, so it reads the same in any language. */
-export function Figurine({ san, color }: { san: string; color: Color }) {
+/**
+ * Figurine notation: "Nf3" is written with a small knight, so it reads the same in any language.
+ * As in printed books, the figure is always the outlined one: the move number already says whose move it is.
+ */
+export function Figurine({ san }: { san: string }) {
+  const color = WHITE;
   const type = FIGURE[san[0]];
   const promo = san.match(/=([QRBN])/);
   if (!type && !promo) return <>{san}</>;
@@ -56,10 +60,9 @@ export function Scoresheet({
   const cell = (ply: number) => {
     // ply is 1-based: the position after this move
     if (ply < 1 || ply > sans.length) return <span className={styles.empty} />;
-    const color = ((firstColor + (ply - 1) * 8) % 16) as Color;
     return (
       <button type="button" className={styles.move} aria-current={ply === current} onClick={() => onSelect(ply)}>
-        <Figurine san={sans[ply - 1]} color={color} />
+        <Figurine san={sans[ply - 1]} />
       </button>
     );
   };
