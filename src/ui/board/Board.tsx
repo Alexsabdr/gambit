@@ -4,6 +4,7 @@ import {
   EMPTY,
   fileOf,
   KING,
+  QUEEN,
   Position,
   rankOf,
   SQUARES,
@@ -28,6 +29,13 @@ export interface BoardProps {
   lastMove?: { from: Square; to: Square } | null;
   arrows?: Arrow[];
   onMove?: (move: Move) => void;
+  /**
+   * Premoves: while the opponent thinks, the board takes one move ahead of time from these candidates
+   * (pseudo-legal moves of the waiting side). It is checked for legality only when its turn comes.
+   */
+  premoves?: Move[];
+  premove?: { from: Square; to: Square } | null;
+  onPremove?: (move: Move | null) => void;
   /** Accessible name, e.g. "Доска, ход белых". */
   label?: string;
 }
@@ -49,7 +57,18 @@ const DRAG_THRESHOLD = 4;
  * The board. Moves are made by dragging or by two clicks, or from the keyboard: arrows move the cursor,
  * Enter picks a piece and puts it down. It knows nothing of whose turn it is: it is given the legal moves.
  */
-export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, label }: BoardProps) {
+export function Board({
+  fen,
+  orientation,
+  moves,
+  lastMove,
+  arrows = [],
+  onMove,
+  premoves = [],
+  premove = null,
+  onPremove,
+  label,
+}: BoardProps) {
   const [selected, setSelected] = useState<Square | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [promotion, setPromotion] = useState<Move[] | null>(null);
@@ -69,14 +88,24 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
     setPromotion(null);
   }
 
-  const movable = (sq: Square) => moves.some((m) => m.from === sq);
+  // Without moves of its own the board offers premoves, if it was given any.
+  const live = moves.length > 0;
+  const usable = live ? moves : premoves;
+  const movable = (sq: Square) => usable.some((m) => m.from === sq);
   const active = drag?.moved ? drag.from : selected;
-  const targets = active === null ? [] : moves.filter((m) => m.from === active);
+  const targets = active === null ? [] : usable.filter((m) => m.from === active);
   const targetSquares = new Set(targets.map((m) => m.to));
 
   function tryMove(from: Square, to: Square, byDrop: boolean): boolean {
-    const candidates = moves.filter((m) => m.from === from && m.to === to);
+    const candidates = usable.filter((m) => m.from === from && m.to === to);
     if (candidates.length === 0) return false;
+    if (!live) {
+      // a premove promotes to a queen: there is no time to ask while the clock runs
+      setSelected(null);
+      setDropped(null);
+      onPremove?.(candidates.find((m) => m.promotion === QUEEN) ?? candidates[0]);
+      return true;
+    }
     if (candidates.length > 1) {
       setPromotion(candidates);
       setSelected(null);
@@ -104,6 +133,7 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
     if (selected !== null && selected !== target && tryMove(selected, target, false)) return;
     if (!movable(target)) {
       setSelected(null);
+      if (premove) onPremove?.(null);
       return;
     }
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -209,6 +239,7 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
           light ? styles.light : styles.dark,
           lastMove && (sq === lastMove.from || sq === lastMove.to) ? styles.last : '',
           sq === active ? styles.selected : '',
+          premove && (sq === premove.from || sq === premove.to) ? styles.premove : '',
           sq === checkSquare ? styles.check : '',
           targetSquares.has(sq) ? (board[sq] === EMPTY ? styles.hint : styles.capture) : '',
           sq === cursor ? styles.cursor : '',

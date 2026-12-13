@@ -57,6 +57,14 @@
   background: var(--sq-selected);
 }
 
+/* a premove waits in a cool blue, so it is never mistaken for a move already made */
+.premove::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #3d6fb070;
+}
+
 .check {
   background-image: var(--sq-check);
 }

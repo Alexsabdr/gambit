@@ -69,4 +69,32 @@ describe('Board', () => {
     expect(square('e1').getAttribute('aria-label')).toBe('e1, белый король');
     expect(square('e4').getAttribute('aria-label')).toBe('e4');
   });
+
+  it('queues a premove while the other side is to move', () => {
+    const pos = Position.fromFen(START_FEN);
+    const ahead = pos.clone();
+    ahead.makeNull();
+    const onPremove = vi.fn<(m: Move | null) => void>();
+    const { rerender } = render(
+      <Board fen={START_FEN} orientation={8} moves={[]} premoves={ahead.pseudoLegalMoves()} onPremove={onPremove} />,
+    );
+    press('e7');
+    press('e5');
+    expect(toUci(onPremove.mock.calls[0][0]!)).toBe('e7e5');
+
+    rerender(
+      <Board
+        fen={START_FEN}
+        orientation={8}
+        moves={[]}
+        premoves={ahead.pseudoLegalMoves()}
+        premove={{ from: parseSquare('e7')!, to: parseSquare('e5')! }}
+        onPremove={onPremove}
+      />,
+    );
+    expect(square('e5').className).toMatch(/premove/);
+    // a click on an empty square cancels it
+    press('a4');
+    expect(onPremove).toHaveBeenLastCalledWith(null);
+  });
 });
