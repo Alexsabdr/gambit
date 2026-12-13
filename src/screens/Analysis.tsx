@@ -1,6 +1,6 @@
 import { useTitle } from '@/lib/useTitle';
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   fromUci,
   parsePgn,
@@ -77,6 +77,7 @@ function pvToSan(pos: Position, pv: string[], max = 10): { san: string; color: C
 export function Analysis() {
   useTitle('Анализ');
   const location = useLocation();
+  const navigate = useNavigate();
   const incoming = location.state as Incoming | null;
   const [params] = useSearchParams();
   const [line, setLine] = useState<Line>(() => initialLine(incoming, params));
@@ -310,6 +311,15 @@ export function Analysis() {
             onClick={() => setFlipped((f) => !f)}
           >
             <Icon name="flip" />
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={!!outcome}
+            title="Начать партию из этой позиции"
+            onClick={() => navigate('/', { state: { startFen: fen } })}
+          >
+            Играть отсюда
           </button>
         </div>
 

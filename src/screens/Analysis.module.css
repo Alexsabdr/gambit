@@ -116,7 +116,7 @@
   gap: 6px;
 }
 
-.nav button:last-child {
+.nav button:nth-last-child(2) {
   margin-left: auto;
 }
 
