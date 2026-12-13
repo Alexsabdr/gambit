@@ -1,0 +1,89 @@
+.list {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 116px;
+  padding: 18px 18px 18px 22px;
+  border: 0;
+  background: var(--table);
+  color: var(--table-ink);
+  text-align: left;
+  transition: filter 0.15s;
+}
+
+.row:hover {
+  filter: brightness(1.06);
+}
+
+.row[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px var(--go);
+  pointer-events: none;
+}
+
+.row[aria-checked='true'] .text strong::after {
+  content: ' ✓';
+  font-weight: 600;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  text-shadow: 0 1px 2px #0000004d;
+}
+
+.text strong {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.text small {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.swatch {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, 40px);
+  grid-template-rows: repeat(2, 40px);
+  box-shadow:
+    0 0 0 2px var(--frame),
+    0 4px 10px #0000004d;
+}
+
+.light,
+.dark {
+  display: grid;
+  place-items: center;
+  background-size: 800% 800%;
+  background-position: calc((var(--col) + 3) * 100% / 7) calc((var(--row) + 3) * 100% / 7);
+}
+
+.light {
+  background-color: var(--sq-light);
+  background-image: var(--sq-light-image);
+}
+
+.dark {
+  background-color: var(--sq-dark);
+  background-image: var(--sq-dark-image);
+}
+
+.swatch svg {
+  width: 92%;
+  height: 92%;
+}
