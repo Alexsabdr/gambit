@@ -1,3 +1,4 @@
+import { useTitle } from '@/lib/useTitle';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { BLACK, Position, START_FEN, WHITE, type Color } from '@/chess';
@@ -84,6 +85,7 @@ function Segmented<T extends string | number>({
 }
 
 export function Home() {
+  useTitle('Новая партия');
   const navigate = useNavigate();
   const location = useLocation();
   const { game, start } = useGame();

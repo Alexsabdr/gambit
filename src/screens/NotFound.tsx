@@ -1,6 +1,8 @@
+import { useTitle } from '@/lib/useTitle';
 import { Link } from 'react-router';
 
 export function NotFound() {
+  useTitle('Страница не найдена');
   return (
     <div style={{ display: 'grid', justifyItems: 'start', gap: 12, maxWidth: 460, margin: '10vh auto 0' }}>
       <p className="eyebrow">Ошибка 404</p>

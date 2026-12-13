@@ -1,3 +1,4 @@
+import { useTitle } from '@/lib/useTitle';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { parseSquare, WHITE, type Color } from '@/chess';
@@ -28,6 +29,18 @@ export function Play() {
   const [resultOpen, setResultOpen] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  // the tab says whose move it is, so a game in a background tab is not forgotten
+  useTitle(
+    !game
+      ? 'Партия'
+      : game.result
+        ? 'Партия окончена'
+        : turnAt(game) === (game.setup.mode === 'computer' ? game.setup.humanColor : turnAt(game))
+          ? game.setup.mode === 'computer'
+            ? 'Ваш ход'
+            : `Ход ${turnAt(game) === WHITE ? 'белых' : 'чёрных'}`
+          : 'Компьютер думает',
+  );
   const clocksRunning = !!game?.clocks && !game.result && game.turnStartedAt !== null;
   const now = useNow(clocksRunning);
 

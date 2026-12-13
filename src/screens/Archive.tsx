@@ -1,3 +1,4 @@
+import { useTitle } from '@/lib/useTitle';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { WHITE } from '@/chess';
@@ -30,6 +31,7 @@ function outcomeFor(entry: ArchivedGame): { text: string; tone: 'win' | 'loss' |
 }
 
 export function Archive() {
+  useTitle('Архив партий');
   const [games, setGames] = useState<ArchivedGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);

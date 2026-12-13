@@ -1,3 +1,4 @@
+import { useTitle } from '@/lib/useTitle';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import {
@@ -23,6 +24,7 @@ const TYPES = [KING, QUEEN, ROOK, BISHOP, KNIGHT, PAWN];
 const EMPTY_FEN = '4k3/8/8/8/8/8/8/4K3 w - - 0 1';
 
 export function Editor() {
+  useTitle('Расстановка');
   const navigate = useNavigate();
   const [draft, setDraft] = useState(() => draftFrom(START_FEN));
   const [tool, setTool] = useState<number | 'erase'>(makePiece(WHITE, QUEEN));

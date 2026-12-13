@@ -1,3 +1,4 @@
+import { useTitle } from '@/lib/useTitle';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import {
@@ -74,6 +75,7 @@ function pvToSan(pos: Position, pv: string[], max = 10): { san: string; color: C
 }
 
 export function Analysis() {
+  useTitle('Анализ');
   const location = useLocation();
   const incoming = location.state as Incoming | null;
   const [params] = useSearchParams();
