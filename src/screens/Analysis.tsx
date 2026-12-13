@@ -117,6 +117,9 @@ export function Analysis() {
       if ((e.target as HTMLElement).closest('[role="application"], input, textarea')) return;
       if (e.key === 'ArrowLeft') setLine((l) => goTo(l, l.ply - 1));
       else if (e.key === 'ArrowRight') setLine((l) => goTo(l, l.ply + 1));
+      else if (e.key === 'Home') setLine((l) => goTo(l, 0));
+      else if (e.key === 'End') setLine((l) => goTo(l, l.moves.length));
+      else if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey) setFlipped((f) => !f);
       else return;
       e.preventDefault();
     };
