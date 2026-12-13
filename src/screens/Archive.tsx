@@ -4,21 +4,13 @@ import { Link, useNavigate } from 'react-router';
 import { WHITE } from '@/chess';
 import { TERMINATION_TEXT, toPgn } from '@/game/state';
 import { archive, type ArchivedGame } from '@/lib/archive';
+import { downloadText, pgnName } from '@/lib/download';
 import { plural } from '@/lib/plural';
 import { Board } from '@/ui/board';
 import { Icon } from '@/ui/icons/Icon';
 import styles from './Archive.module.css';
 
 const dateFormat = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/x-chess-pgn' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /** From the person's side against the computer; between two friends, simply the score. */
 function outcomeFor(entry: ArchivedGame): { text: string; tone: 'win' | 'loss' | 'draw' } {
@@ -111,7 +103,7 @@ export function Archive() {
           <button
             type="button"
             className="btn"
-            onClick={() => download('gambit-archive.pgn', games.map((g) => toPgn(g.game)).join('\n\n'))}
+            onClick={() => downloadText('gambit-archive.pgn', games.map((g) => toPgn(g.game)).join('\n\n'))}
           >
             <Icon name="download" />
             Все партии в PGN
@@ -176,9 +168,7 @@ export function Archive() {
                   className="btn btn-icon"
                   aria-label="Скачать PGN"
                   title="Скачать PGN"
-                  onClick={() =>
-                    download(`gambit-${new Date(entry.finishedAt).toISOString().slice(0, 10)}.pgn`, toPgn(game))
-                  }
+                  onClick={() => downloadText(pgnName(entry.finishedAt), toPgn(game))}
                 >
                   <Icon name="download" />
                 </button>
