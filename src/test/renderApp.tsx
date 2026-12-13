@@ -3,9 +3,12 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { GameProvider } from '@/game/GameProvider';
 import { ThemeProvider } from '@/ui/theme';
 
-/** Renders screens with the real providers and an in-memory router, starting at `path`. */
+/** Renders screens with the real providers and an in-memory router, starting at `path` (query included). */
 export function renderApp(routes: RouteObject[], path = '/', state?: unknown) {
-  const router = createMemoryRouter(routes, { initialEntries: [{ pathname: path, state }] });
+  const [pathname, query] = path.split('?');
+  const router = createMemoryRouter(routes, {
+    initialEntries: [{ pathname, search: query ? `?${query}` : '', state }],
+  });
   render(
     <ThemeProvider>
       <GameProvider>
