@@ -22,4 +22,17 @@ describe('Scoresheet', () => {
     expect(row.textContent).toBe('40d7');
     expect(row.querySelectorAll('button')).toHaveLength(1);
   });
+
+  it('writes review marks after the moves', () => {
+    render(
+      <Scoresheet
+        sans={['f3', 'e5', 'g4']}
+        firstColor={WHITE}
+        current={3}
+        onSelect={() => {}}
+        marks={[null, null, '??']}
+      />,
+    );
+    expect(screen.getByRole('button', { current: true }).textContent).toBe('g4??');
+  });
 });

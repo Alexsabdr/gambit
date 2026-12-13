@@ -107,3 +107,24 @@
   color: var(--ink);
   font: 600 17px/1 var(--mono);
 }
+
+.mark {
+  margin-left: 3px;
+  font-weight: 600;
+}
+
+.mark[data-mark='??'] {
+  color: var(--accent);
+}
+
+.mark[data-mark='?'] {
+  color: #d1792f;
+}
+
+.mark[data-mark='?!'] {
+  color: var(--muted);
+}
+
+.move[aria-current='true'] .mark {
+  color: inherit;
+}

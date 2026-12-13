@@ -37,6 +37,8 @@ export interface ScoresheetProps {
   onSelect: (ply: number) => void;
   result?: string | null;
   footnote?: string;
+  /** Annotation for each move, as a review gives: "??", "?", "?!". */
+  marks?: (string | null)[];
 }
 
 /** The move list, laid out like the paper form players fill in at a tournament. */
@@ -48,6 +50,7 @@ export function Scoresheet({
   onSelect,
   result,
   footnote,
+  marks,
 }: ScoresheetProps) {
   const list = useRef<HTMLOListElement>(null);
   const offset = firstColor === 0 ? 0 : 1;
@@ -63,6 +66,11 @@ export function Scoresheet({
     return (
       <button type="button" className={styles.move} aria-current={ply === current} onClick={() => onSelect(ply)}>
         <Figurine san={sans[ply - 1]} />
+        {marks?.[ply - 1] && (
+          <span className={styles.mark} data-mark={marks[ply - 1]}>
+            {marks[ply - 1]}
+          </span>
+        )}
       </button>
     );
   };
