@@ -26,6 +26,10 @@ interface GameApi {
   thinking: boolean;
   hint: Arrow | null;
   error: string | null;
+  /** Moves the person may queue while the computer thinks, and the one queued. */
+  premoves: Move[];
+  premove: Move | null;
+  setPremove(move: Move | null): void;
   start(setup: GameSetup): void;
   move(move: Move): void;
   takeback(): void;
@@ -56,6 +60,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [{ state: game }, dispatchRaw] = useReducer(reducer, null, () => ({ state: loadCurrent() }));
   const [hint, setHint] = useState<Arrow | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [premove, setPremove] = useState<Move | null>(null);
   const [engine] = useState(() => new EngineClient());
   const lastScore = useRef(0);
   const archived = useRef<string | null>(null);
@@ -132,6 +137,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [game, dispatch]);
 
+  // While the computer thinks, the person may queue a move: any pseudo-legal move of their own pieces,
+  // seen as if it were already their turn. Legality is settled when the turn comes.
+  const premoves = useMemo(() => {
+    if (!computerTurn || !position || game?.cursor !== null) return [];
+    const ahead = position.clone();
+    ahead.makeNull();
+    return ahead.pseudoLegalMoves();
+  }, [computerTurn, position, game?.cursor]);
+
+  // The turn has come: play the queued move if it is still legal, otherwise drop it quietly.
+  useEffect(() => {
+    if (computerTurn || !premove || !position || !game || game.result) return;
+    const legal = position
+      .legalMoves()
+      .find((m) => m.from === premove.from && m.to === premove.to && m.promotion === premove.promotion);
+    const timer = setTimeout(() => {
+      setPremove(null);
+      if (legal) dispatch({ type: 'move', uci: toUci(legal), at: Date.now() });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [computerTurn, premove, position, game, dispatch]);
+
   // A hint belongs to one position.
   const [hintFor, setHintFor] = useState(plies);
   if (hintFor !== plies) {
@@ -152,9 +179,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     thinking: computerTurn,
     hint,
     error,
+    premoves,
+    premove: game?.result ? null : premove,
+    setPremove,
     start(setup) {
       engine.newGame();
       setHint(null);
+      setPremove(null);
       dispatchRaw({ type: 'start', game: newGame(setup, Date.now()) });
     },
     move(move) {
@@ -168,6 +199,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     takeback() {
       if (!game) return;
       engine.cancel();
+      setPremove(null);
       const plies = game.setup.mode === 'computer' ? (turnAt(game) === game.setup.humanColor ? 2 : 1) : 1;
       dispatch({ type: 'takeback', plies: Math.min(plies, game.moves.length), at: Date.now() });
     },

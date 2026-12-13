@@ -142,6 +142,9 @@ export function Play() {
               setDrawOffer(null);
               g.move(m);
             }}
+            premoves={g.premoves}
+            premove={g.premove}
+            onPremove={g.setPremove}
             label={`Доска. ${status}`}
           />
           {game.result && resultOpen && (
