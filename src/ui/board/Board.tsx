@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   colorOf,
   EMPTY,
@@ -50,13 +50,12 @@ const DRAG_THRESHOLD = 4;
  * Enter picks a piece and puts it down. It knows nothing of whose turn it is: it is given the legal moves.
  */
 export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, label }: BoardProps) {
-  const ref = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Square | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [promotion, setPromotion] = useState<Move[] | null>(null);
   const [cursor, setCursor] = useState<Square>(() => (orientation === WHITE ? 0x14 : 0x64));
   // A dropped piece is already where it belongs: animating it again from the start square would look like a jump.
-  const dropped = useRef<string | null>(null);
+  const [dropped, setDropped] = useState<string | null>(null);
 
   const position = useMemo(() => Position.fromFen(fen), [fen]);
   const board = position.board;
@@ -81,10 +80,10 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
     if (candidates.length > 1) {
       setPromotion(candidates);
       setSelected(null);
-      if (byDrop) dropped.current = `${from}-${to}`;
+      if (byDrop) setDropped(`${from}-${to}`);
       return true;
     }
-    dropped.current = byDrop ? `${from}-${to}` : null;
+    setDropped(byDrop ? `${from}-${to}` : null);
     setSelected(null);
     onMove?.(candidates[0]);
     return true;
@@ -169,7 +168,7 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
 
   /** The moving piece, and the rook in castling, slide in from where they stood. */
   const arrival = (sq: Square): CSSProperties | undefined => {
-    if (!lastMove || dropped.current === `${lastMove.from}-${lastMove.to}`) return undefined;
+    if (!lastMove || dropped === `${lastMove.from}-${lastMove.to}`) return undefined;
     let from: Square | null = null;
     if (sq === lastMove.to) from = lastMove.from;
     const castled = typeOf(board[lastMove.to]) === KING && Math.abs(fileOf(lastMove.to) - fileOf(lastMove.from)) === 2;
@@ -191,7 +190,6 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
 
   return (
     <div
-      ref={ref}
       className={`${styles.board} ${drag?.moved ? styles.dragging : ''}`}
       role="application"
       aria-label={label ?? 'Шахматная доска'}
@@ -266,7 +264,7 @@ export function Board({ fen, orientation, moves, lastMove, arrows = [], onMove, 
           }}
           onCancel={() => {
             setPromotion(null);
-            dropped.current = null;
+            setDropped(null);
           }}
         />
       )}
