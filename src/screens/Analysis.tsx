@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import {
   fromUci,
   parsePgn,
@@ -33,6 +33,31 @@ interface Incoming {
   moves?: string[];
 }
 
+/**
+ * Where the line comes from: a game handed over by another screen, or a shared link with
+ * `?fen=…&moves=e2e4,e7e5`. A broken link opens the start position instead of an error page.
+ */
+function initialLine(incoming: Incoming | null, params: URLSearchParams): Line {
+  if (incoming) return lineFrom(incoming.startFen ?? START_FEN, incoming.moves ?? []);
+  const fen = params.get('fen') ?? START_FEN;
+  const moves = params.get('moves')?.split(',').filter(Boolean) ?? [];
+  try {
+    return lineFrom(fen, moves);
+  } catch {
+    return lineFrom(START_FEN);
+  }
+}
+
+/** A link that opens this line at the analysis screen; the hash keeps it working on GitHub Pages. */
+function shareLink(line: Line): string {
+  const params = new URLSearchParams();
+  if (line.startFen !== START_FEN) params.set('fen', line.startFen);
+  const moves = line.moves.slice(0, line.ply).map((m) => m.uci);
+  if (moves.length) params.set('moves', moves.join(','));
+  const query = params.toString();
+  return `${window.location.origin}${window.location.pathname}#/analysis${query ? `?${query}` : ''}`;
+}
+
 /** The engine's line written in SAN from the analysed position, numbered as on a scoresheet. */
 function pvToSan(pos: Position, pv: string[], max = 10): { san: string; color: Color; number: number | null }[] {
   const copy = pos.clone();
@@ -51,7 +76,9 @@ function pvToSan(pos: Position, pv: string[], max = 10): { san: string; color: C
 export function Analysis() {
   const location = useLocation();
   const incoming = location.state as Incoming | null;
-  const [line, setLine] = useState<Line>(() => lineFrom(incoming?.startFen ?? START_FEN, incoming?.moves ?? []));
+  const [params] = useSearchParams();
+  const [line, setLine] = useState<Line>(() => initialLine(incoming, params));
+  const [copied, setCopied] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [engineOn, setEngineOn] = useState(true);
   const [info, setInfo] = useState<(EngineInfo & { fen: string }) | null>(null);
@@ -121,6 +148,12 @@ export function Analysis() {
   const last = line.ply > 0 ? line.moves[line.ply - 1].uci : null;
   const orientation: Color = flipped ? 8 : WHITE;
   const firstColor = Position.fromFen(line.startFen).turn;
+
+  function copy(what: string, text: string) {
+    void navigator.clipboard?.writeText(text);
+    setCopied(what);
+    setTimeout(() => setCopied(null), 1500);
+  }
 
   function load() {
     const text = importText.trim();
@@ -290,9 +323,13 @@ export function Analysis() {
             <button type="button" className="btn" onClick={load}>
               Загрузить
             </button>
-            <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(fen)}>
+            <button type="button" className="btn" onClick={() => copy('fen', fen)}>
               <Icon name="copy" />
-              FEN позиции
+              {copied === 'fen' ? 'Скопировано' : 'FEN'}
+            </button>
+            <button type="button" className="btn" onClick={() => copy('link', shareLink(line))}>
+              <Icon name="copy" />
+              {copied === 'link' ? 'Скопировано' : 'Ссылка'}
             </button>
           </div>
         </details>
