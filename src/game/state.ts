@@ -34,6 +34,8 @@ export interface GameSetup {
   startFen: string;
   white: string;
   black: string;
+  /** Two people at one screen: turn the board to whoever moves. */
+  autoFlip?: boolean;
 }
 
 export interface PlayedMove {

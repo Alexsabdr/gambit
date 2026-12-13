@@ -76,7 +76,9 @@ export function Play() {
   const ply = game.cursor ?? game.moves.length;
   const fen = fenAt(game, ply);
   const turn = turnAt(game);
-  const bottom: Color = (setup.mode === 'computer' ? setup.humanColor : WHITE) ^ (flipped ? 8 : 0);
+  const facing: Color =
+    setup.mode === 'computer' ? setup.humanColor : setup.autoFlip && !game.result ? turnAt(game, ply) : WHITE;
+  const bottom: Color = facing ^ (flipped ? 8 : 0);
   const top = (bottom ^ 8) as Color;
   const clocks = remaining(game, now);
   const material = captured(setup.startFen, fen);
