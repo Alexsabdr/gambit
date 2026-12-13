@@ -39,6 +39,8 @@ export interface ScoresheetProps {
   footnote?: string;
   /** Annotation for each move, as a review gives: "??", "?", "?!". */
   marks?: (string | null)[];
+  /** Thinking time per move in ms, shown on hover. */
+  times?: number[];
 }
 
 /** The move list, laid out like the paper form players fill in at a tournament. */
@@ -51,6 +53,7 @@ export function Scoresheet({
   result,
   footnote,
   marks,
+  times,
 }: ScoresheetProps) {
   const list = useRef<HTMLOListElement>(null);
   const offset = firstColor === 0 ? 0 : 1;
@@ -64,7 +67,15 @@ export function Scoresheet({
     // ply is 1-based: the position after this move
     if (ply < 1 || ply > sans.length) return <span className={styles.empty} />;
     return (
-      <button type="button" className={styles.move} aria-current={ply === current} onClick={() => onSelect(ply)}>
+      <button
+        type="button"
+        className={styles.move}
+        aria-current={ply === current}
+        title={
+          times ? `${(times[ply - 1] / 1000).toLocaleString('ru', { maximumFractionDigits: 1 })} с на ход` : undefined
+        }
+        onClick={() => onSelect(ply)}
+      >
         <Figurine san={sans[ply - 1]} />
         {marks?.[ply - 1] && (
           <span className={styles.mark} data-mark={marks[ply - 1]}>

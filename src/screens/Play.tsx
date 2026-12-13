@@ -235,6 +235,7 @@ export function Play() {
 
         <Scoresheet
           sans={game.moves.map((m) => m.san)}
+          times={setup.time ? game.moves.map((m) => m.spentMs) : undefined}
           firstColor={firstColor}
           firstNumber={firstNumber}
           current={ply}
