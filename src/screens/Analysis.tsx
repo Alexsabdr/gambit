@@ -1,0 +1,269 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router';
+import {
+  fromUci,
+  parsePgn,
+  parseSquare,
+  PgnError,
+  Position,
+  START_FEN,
+  toSan,
+  toUci,
+  WHITE,
+  type Color,
+} from '@/chess';
+import { EngineCancelled, EngineClient } from '@/engine/client';
+import type { EngineInfo } from '@/engine/protocol';
+import { formatScore } from '@/engine/search';
+import { fenOf, goTo, lineFrom, playMove, positionOf, type Line } from '@/game/analysis';
+import { Board, type Arrow } from '@/ui/board';
+import { EvalBar } from '@/ui/eval/EvalBar';
+import { Icon } from '@/ui/icons/Icon';
+import { Figurine, Scoresheet } from '@/ui/scoresheet/Scoresheet';
+import styles from './Analysis.module.css';
+
+const NBSP = '\u00a0';
+
+interface Incoming {
+  startFen?: string;
+  moves?: string[];
+}
+
+/** The engine's line written in SAN from the analysed position, numbered as on a scoresheet. */
+function pvToSan(pos: Position, pv: string[], max = 10): { san: string; color: Color; number: number | null }[] {
+  const copy = pos.clone();
+  const out: { san: string; color: Color; number: number | null }[] = [];
+  for (const uci of pv.slice(0, max)) {
+    const move = fromUci(copy, uci);
+    if (!move) break;
+    const color = copy.turn;
+    const number = color === WHITE || out.length === 0 ? copy.fullmove : null;
+    out.push({ san: toSan(copy, move), color, number });
+    copy.make(move);
+  }
+  return out;
+}
+
+export function Analysis() {
+  const location = useLocation();
+  const incoming = location.state as Incoming | null;
+  const [line, setLine] = useState<Line>(() => lineFrom(incoming?.startFen ?? START_FEN, incoming?.moves ?? []));
+  const [flipped, setFlipped] = useState(false);
+  const [engineOn, setEngineOn] = useState(true);
+  const [info, setInfo] = useState<(EngineInfo & { fen: string }) | null>(null);
+  const [importText, setImportText] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
+  const [engine] = useState(() => new EngineClient());
+
+  const fen = fenOf(line);
+  const position = useMemo(() => positionOf(line), [line]);
+  const legal = useMemo(() => position.legalMoves(), [position]);
+  const outcome = position.outcome();
+
+  useEffect(() => () => engine.dispose(), [engine]);
+
+  // Analyse the shown position for as long as it is shown; a new position cancels the old search.
+  useEffect(() => {
+    if (!engineOn || outcome) return;
+    const moves = line.moves.slice(0, line.ply).map((m) => m.uci);
+    engine
+      .analyse(line.startFen, moves, (i) => setInfo({ ...i, fen }), 40, 30_000)
+      .catch((e) => {
+        if (!(e instanceof EngineCancelled)) console.error(e);
+      });
+    return () => engine.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fen, line.ply, line.startFen, engineOn]);
+
+  // ← → through the line, unless the board has focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('[role="application"], input, textarea')) return;
+      if (e.key === 'ArrowLeft') setLine((l) => goTo(l, l.ply - 1));
+      else if (e.key === 'ArrowRight') setLine((l) => goTo(l, l.ply + 1));
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const current = info && info.fen === fen && engineOn ? info : null;
+  const whiteScore =
+    outcome?.kind === 'checkmate'
+      ? outcome.winner === WHITE
+        ? 30000
+        : -30000
+      : outcome
+        ? 0
+        : (current?.score ?? null);
+  const label = outcome
+    ? outcome.kind === 'checkmate'
+      ? 'Мат'
+      : 'Ничья'
+    : current
+      ? formatScore(current.score, true)
+      : '…';
+  const pv = current ? pvToSan(position, current.pv) : [];
+  const arrows: Arrow[] = [];
+  if (current?.pv[0]) {
+    const from = parseSquare(current.pv[0].slice(0, 2));
+    const to = parseSquare(current.pv[0].slice(2, 4));
+    if (from !== null && to !== null) arrows.push({ from, to, tone: 'best' });
+  }
+  const last = line.ply > 0 ? line.moves[line.ply - 1].uci : null;
+  const orientation: Color = flipped ? 8 : WHITE;
+  const firstColor = Position.fromFen(line.startFen).turn;
+
+  function load() {
+    const text = importText.trim();
+    if (!text) return;
+    try {
+      if (/^[1-8pnbrqkPNBRQK/]+\s[wb]\s/.test(text)) {
+        Position.fromFen(text);
+        setLine(lineFrom(text));
+      } else {
+        const game = parsePgn(text);
+        setLine(lineFrom(game.startFen, game.moves.map(toUci)));
+      }
+      setImportError(null);
+      setImportText('');
+    } catch (e) {
+      const ply = e instanceof PgnError && e.ply ? ` (полуход ${e.ply})` : '';
+      setImportError((e instanceof Error ? e.message : String(e)) + ply);
+    }
+  }
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.boardRow}>
+        {engineOn && <EvalBar score={whiteScore} label={label} flipped={flipped} />}
+        <div className={styles.board}>
+          <Board
+            fen={fen}
+            orientation={orientation}
+            moves={legal}
+            lastMove={last ? { from: parseSquare(last.slice(0, 2))!, to: parseSquare(last.slice(2, 4))! } : null}
+            arrows={arrows}
+            onMove={(m) => setLine((l) => playMove(l, toUci(m)))}
+            label="Доска для анализа"
+          />
+        </div>
+      </div>
+
+      <aside className={styles.side}>
+        <div className={styles.engine}>
+          <div className={styles.engineHead}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={engineOn}
+              className={styles.switch}
+              onClick={() => setEngineOn((o) => !o)}
+            >
+              <span aria-hidden />
+              Движок
+            </button>
+            {engineOn && current && (
+              <span className={styles.depth}>
+                глубина {current.depth} · {Math.round(current.nodes / Math.max(1, current.timeMs))} тыс. поз./с
+              </span>
+            )}
+          </div>
+          {engineOn && (
+            <p className={styles.pv}>
+              {outcome ? (
+                <span>{outcome.kind === 'checkmate' ? 'На доске мат.' : 'Позиция ничейная по правилам.'}</span>
+              ) : pv.length === 0 ? (
+                <span className={styles.muted}>Считаю…</span>
+              ) : (
+                <>
+                  <strong>{label}</strong>
+                  {pv.map((m, i) => (
+                    <span key={i}>
+                      {m.number !== null && `${m.number}${m.color === WHITE ? '.' : '…'}${NBSP}`}
+                      <Figurine san={m.san} color={m.color} />
+                    </span>
+                  ))}
+                </>
+              )}
+            </p>
+          )}
+        </div>
+
+        <Scoresheet
+          sans={line.moves.map((m) => m.san)}
+          firstColor={firstColor}
+          firstNumber={Number(line.startFen.split(' ')[5] ?? 1)}
+          current={line.ply}
+          onSelect={(p) => setLine((l) => goTo(l, p))}
+        />
+
+        <div className={styles.nav}>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="К началу"
+            onClick={() => setLine((l) => goTo(l, 0))}
+          >
+            <Icon name="first" />
+          </button>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Ход назад"
+            onClick={() => setLine((l) => goTo(l, l.ply - 1))}
+          >
+            <Icon name="prev" />
+          </button>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Ход вперёд"
+            onClick={() => setLine((l) => goTo(l, l.ply + 1))}
+          >
+            <Icon name="next" />
+          </button>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="К концу"
+            onClick={() => setLine((l) => goTo(l, l.moves.length))}
+          >
+            <Icon name="last" />
+          </button>
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Перевернуть доску"
+            onClick={() => setFlipped((f) => !f)}
+          >
+            <Icon name="flip" />
+          </button>
+        </div>
+
+        <details className={styles.import}>
+          <summary>Загрузить FEN или PGN</summary>
+          <textarea
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            rows={4}
+            spellCheck={false}
+            placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+            aria-label="FEN или PGN"
+          />
+          {importError && <p className={styles.importError}>{importError}</p>}
+          <div className={styles.importActions}>
+            <button type="button" className="btn" onClick={load}>
+              Загрузить
+            </button>
+            <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(fen)}>
+              <Icon name="copy" />
+              FEN позиции
+            </button>
+          </div>
+        </details>
+      </aside>
+    </div>
+  );
+}
