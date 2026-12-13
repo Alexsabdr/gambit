@@ -24,7 +24,7 @@ describe('SAN', () => {
     const rooksOnFile = sanOf('4k3/R7/8/8/8/8/8/R3K3 w - - 0 1');
     expect(rooksOnFile).toContain('R1a4');
     expect(rooksOnFile).toContain('R7a4');
-    const threeQueens = sanOf('k7/8/8/8/Q1Q5/8/Q7/4K3 w - - 0 1');
+    const threeQueens = sanOf('7k/8/8/8/Q1Q5/8/Q7/4K3 w - - 0 1');
     expect(threeQueens).toContain('Qa4b3');
   });
 
