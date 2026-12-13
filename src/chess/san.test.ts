@@ -17,7 +17,7 @@ describe('SAN', () => {
   });
 
   it('adds the file or the rank only when two pieces can go to the same square', () => {
-    const moves = sanOf('k7/8/8/8/8/8/8/R4RK1 w - - 0 1');
+    const moves = sanOf('7k/8/8/8/8/8/8/R4RK1 w - - 0 1');
     expect(moves).toContain('Rad1');
     expect(moves).toContain('Rfd1');
     expect(moves).toContain('Ra7');
