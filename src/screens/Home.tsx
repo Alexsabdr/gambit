@@ -149,7 +149,14 @@ export function Home() {
       <section className={styles.panel} aria-labelledby="new-game">
         {inProgress && (
           <div className={styles.resume}>
-            <div>
+            <div className={styles.resumeBoard} aria-hidden>
+              <Board
+                fen={game.moves.at(-1)!.fen}
+                orientation={game.setup.mode === 'computer' ? game.setup.humanColor : WHITE}
+                moves={[]}
+              />
+            </div>
+            <div className={styles.resumeText}>
               <strong>Партия не закончена</strong>
               <span>
                 {game.setup.white} — {game.setup.black}, {Math.ceil(game.moves.length / 2)}-й ход

@@ -56,8 +56,25 @@
   background: var(--go-wash);
 }
 
-.resume div {
+.resumeText {
   display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* the position as it was left, small enough to read as a picture */
+.resumeBoard {
+  width: 56px;
+  flex: none;
+  pointer-events: none;
+}
+
+.resumeBoard [role='application'] {
+  box-shadow: 0 0 0 2px var(--frame);
+}
+
+.resumeBoard span {
+  display: none;
 }
 
 .resume span {
