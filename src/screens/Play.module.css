@@ -268,3 +268,29 @@
 .side > section {
   flex: 1;
 }
+
+.keys {
+  margin: 0;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 -1px 0 var(--line),
+    0 0 0 1px var(--line);
+  color: var(--muted);
+  font: 600 11px/16px var(--mono);
+  text-align: center;
+}
+
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
